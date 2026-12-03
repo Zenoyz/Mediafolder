@@ -1,0 +1,24 @@
+{
+  "name": "mediafolder",
+  "version": "1.0.0",
+  "description": "Mediafolder - Full-stack media collection application",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "seed": "node src/seed.js",
+    "test:api": "node scripts/test-api.js",
+    "test": "node scripts/test-api.js",
+    "start:render": "node src/seed.js && node app.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^12.10.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

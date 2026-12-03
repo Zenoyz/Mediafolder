@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: mediafolder
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: ./data/movietracker.sqlite
+      - key: JWT_EXPIRES_IN
+        value: 2h
+      - key: DEMO_ADMIN_EMAIL
+        value: admin@mediafolder.local
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111315">
+  <meta name="description" content="Mediafolder — a personal collection for movies, games, and music.">
+  <title>Mediafolder — Your personal media collection</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" data-view-link="home" aria-label="Mediafolder home">
+        <span class="brand-mark" aria-hidden="true">m</span>
+        <span>mediafolder<span class="brand-dot">.</span></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-link is-active" type="button" data-view-link="home"><span class="nav-icon">⌂</span>Home</button>
+        <button class="nav-link" type="button" data-view-link="collection"><span class="nav-icon">▦</span>Explore Library</button>
+        <button class="nav-link" type="button" data-view-link="passport"><span class="nav-icon">◉</span>My Passport</button>
+        <button class="nav-link" type="button" data-view-link="add"><span class="nav-icon">＋</span>Add to Collection</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="account-row">
+          <div class="avatar" id="sidebar-avatar">?</div>
+          <div class="account-copy">
+            <strong id="sidebar-username">Guest</strong>
+            <span id="sidebar-account-state">Not signed in</span>
+          </div>
+          <button class="icon-button small" id="account-button" type="button" aria-label="Sign in or account settings">•••</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="mobile-topbar">
+      <a class="brand" href="#home" data-view-link="home"><span class="brand-mark">m</span><span>mediafolder<span class="brand-dot">.</span></span></a>
+      <button class="button button-quiet button-small" id="mobile-account-button" type="button">Account</button>
+    </div>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow" id="page-eyebrow">YOUR PROFILE</div>
+          <h1 id="page-title">My media<span class="title-period">.</span></h1>
+        </div>
+        <div class="topbar-actions">
+          <button class="button button-outline button-small" id="top-account-button" type="button">Sign in</button>
+        </div>
+      </header>
+
+      <section class="view is-visible" id="view-home" aria-labelledby="home-heading">
+        <div class="home-layout">
+          <div class="home-main">
+        <div class="hero-panel">
+          <div class="hero-copy">
+            <div class="eyebrow hero-eyebrow">YOUR MEDIA, IN ONE PLACE</div>
+            <h2 id="home-heading">Keep the things<br>you love <em>close.</em></h2>
+            <p>Movies, games, and music — collected in your own little corner of the internet.</p>
+            <div class="hero-actions">
+              <button class="button button-primary" type="button" data-view-link="collection">Explore collection <span aria-hidden="true">↗</span></button>
+              <button class="button button-ghost" type="button" id="hero-surprise-button">Spin <span aria-hidden="true">✳</span></button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="floating-card floating-card-movie"><span class="floating-label">MOVIE</span><b>01</b></div>
+            <div class="floating-card floating-card-game"><span class="floating-label">GAME</span><b>02</b></div>
+            <div class="floating-card floating-card-music"><span class="floating-label">MUSIC</span><b>03</b></div>
+            <div class="hero-monogram">m<span>.</span></div>
+          </div>
+        </div>
+
+        <div class="section-heading section-heading-spaced">
+          <div><div class="eyebrow">OVERVIEW</div><h2>Our library</h2></div>
+          <button class="text-link" type="button" data-view-link="passport">View passport <span aria-hidden="true">→</span></button>
+        </div>
+
+        <div class="stats-grid" id="dashboard-stats">
+          <article class="stat-card"><span class="stat-label">MOVIES</span><strong id="count-movies">—</strong></article>
+          <article class="stat-card"><span class="stat-label">SHOWS &amp; ANIMATION</span><strong id="count-shows">—</strong></article>
+          <article class="stat-card"><span class="stat-label">GAMES</span><strong id="count-games">—</strong></article>
+          <article class="stat-card"><span class="stat-label">MUSIC</span><strong id="count-music">—</strong></article>
+          <article class="stat-card stat-card-accent"><span class="stat-label">COMPLETED</span><strong id="count-completed">—</strong></article>
+        </div>
+
+        <section class="wheel-spotlight" aria-label="Random title picker">
+          <div class="wheel-spotlight-icon" aria-hidden="true">✳</div>
+          <div class="wheel-spotlight-copy"><strong>Spin the wheel</strong><span>Movies · shows · games · music</span></div>
+          <button class="button button-primary" id="surprise-button" type="button">Spin <span aria-hidden="true">↻</span></button>
+        </section>
+
+        <div class="section-heading section-heading-spaced">
+          <div><div class="eyebrow">LIBRARY HIGHLIGHTS</div><h2>Movies, games &amp; shows</h2></div>
+          <button class="text-link" type="button" data-view-link="collection">See everything <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="media-grid compact-grid" id="recent-grid" aria-live="polite">
+          <div class="loading-card">Loading your collection…</div>
+        </div>
+        <p class="empty-note" id="home-empty" hidden>Your collection is waiting. Add your first game or album to get started.</p>
+          </div>
+          <aside class="activity-panel" aria-labelledby="activity-heading">
+            <div class="activity-head">
+              <div><h2 id="activity-heading">Recent activity</h2></div>
+            </div>
+            <div class="activity-list" id="activity-list" aria-live="polite">
+              <div class="activity-empty">Loading recent reviews…</div>
+            </div>
+            <button class="activity-more" type="button" data-view-link="collection">Browse library <span aria-hidden="true">→</span></button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-collection" aria-labelledby="collection-heading">
+        <div class="section-intro">
+          <div><div class="eyebrow">MOVIES · STORY GAMES · MUSIC</div><h2 id="collection-heading">Browse titles<span class="title-period">.</span></h2><p id="collection-description">Browse public picks, then sign in to save titles to your own list.</p></div>
+          <button class="button button-primary" type="button" data-view-link="add">＋ Add new</button>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-tabs" role="group" aria-label="Filter by media type">
+            <button class="filter-chip is-selected" type="button" data-type-filter="all">Everything</button>
+            <button class="filter-chip" type="button" data-type-filter="movie">Movies</button>
+            <button class="filter-chip" type="button" data-type-filter="tv">TV Shows</button>
+            <button class="filter-chip" type="button" data-type-filter="anime">Anime</button>
+            <button class="filter-chip" type="button" data-type-filter="animated">Animated</button>
+            <button class="filter-chip" type="button" data-type-filter="game">Games</button>
+            <button class="filter-chip" type="button" data-type-filter="music">Music</button>
+          </div>
+          <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="collection-search" placeholder="Search titles" autocomplete="off"><kbd>⌕</kbd></label>
+        </div>
+        <div class="filter-subrow">
+          <span id="collection-result-count">Your library</span>
+          <label class="select-wrap"><span class="sr-only">Filter by status</span><select id="status-filter"><option value="all">All statuses</option><option value="planned">Want to explore</option><option value="in_progress">In progress</option><option value="completed">Completed</option></select></label>
+        </div>
+        <div class="media-grid" id="collection-grid" aria-live="polite"><div class="loading-card">Loading items…</div></div>
+        <p class="empty-note" id="collection-empty" hidden>No items match this filter. Try another category or add something new.</p>
+      </section>
+
+      <section class="view" id="view-passport" aria-labelledby="passport-heading">
+        <div class="section-intro">
+          <div><div class="eyebrow">A SNAPSHOT OF YOUR TASTE</div><h2 id="passport-heading">My Passport<span class="title-period">.</span></h2></div>
+          <span class="passport-stamp">MEDIAFOLDER MEMBER</span>
+        </div>
+        <div class="passport-panel">
+          <div class="passport-profile">
+            <div class="passport-avatar" id="passport-avatar">?</div>
+            <div><div class="eyebrow">COLLECTION OWNER</div><h3 id="passport-name">Guest explorer</h3><p id="passport-subtitle">Sign in to build your personal passport.</p></div>
+          </div>
+          <div class="passport-line"></div>
+          <div class="passport-numbers">
+            <div><strong id="passport-total">0</strong><span>Total collected</span></div>
+            <div><strong id="passport-completed">0</strong><span>Completed</span></div>
+            <div><strong id="passport-average">—</strong><span>Average rating</span></div>
+          </div>
+        </div>
+        <div class="passport-lower-grid">
+          <article class="panel-card">
+            <div class="eyebrow">YOUR MIX</div><h3>Collection breakdown</h3>
+            <div class="breakdown-list" id="breakdown-list"></div>
+          </article>
+          <article class="panel-card">
+            <div class="eyebrow">YOUR HIGHEST RATINGS</div><h3>Personal favorites</h3>
+            <div class="favorite-list" id="favorite-list"><p class="muted-copy">Your ratings will appear here.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-add" aria-labelledby="add-heading">
+        <div class="section-intro add-intro">
+          <div><div class="eyebrow" id="form-eyebrow">GROW YOUR LIBRARY</div><h2 id="add-heading">Add to Collection<span class="title-period">.</span></h2><p>Save something you want to remember.</p></div>
+        </div>
+        <form class="form-card" id="media-form" novalidate>
+          <input type="hidden" id="editing-id">
+          <div class="form-row form-row-two">
+            <label class="field"><span>Type</span><select id="media-type" required><option value="game">Video game</option><option value="music">Music / album</option><option value="tv">TV series</option><option value="anime">Anime series</option><option value="animated">Animated series</option><option value="movie" id="movie-type-option" hidden>Movie (admin)</option></select></label>
+            <label class="field"><span>Status</span><select id="media-status"><option value="planned">Want to explore</option><option value="in_progress">Currently enjoying</option><option value="completed">Completed</option></select></label>
+          </div>
+          <div class="form-row form-row-two">
+            <label class="field"><span id="title-label">Title</span><input id="media-title" type="text" maxlength="150" placeholder="e.g. Elden Ring" required></label>
+            <label class="field"><span id="creator-label">Developer / artist</span><input id="media-creator" type="text" maxlength="120" placeholder="e.g. FromSoftware" required></label>
+          </div>
+          <div class="form-row form-row-two">
+            <label class="field"><span>Genre</span><input id="media-genre" type="text" maxlength="100" placeholder="e.g. RPG"></label>
+            <label class="field"><span>Release year</span><input id="media-year" type="number" min="1888" max="2100" placeholder="2022"></label>
+          </div>
+          <label class="field"><span>Description <small>Optional</small></span><textarea id="media-description" rows="3" maxlength="2000" placeholder="A short note about it…"></textarea></label>
+          <label class="field"><span>Cover image URL <small>Optional</small></span><input id="media-cover" type="url" maxlength="500" placeholder="https://example.com/cover.jpg"></label>
+          <div class="form-row form-row-two">
+            <label class="field"><span>Your rating <small>Optional · 1–5</small></span><select id="media-rating"><option value="">Not rated</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></label>
+            <label class="field checkbox-field"><span>Personal favorite</span><span class="checkbox-control"><input id="media-favorite" type="checkbox"><span>Save as a favorite</span></span></label>
+          </div>
+          <p class="form-message" id="media-form-message" role="alert" hidden></p>
+          <div class="form-actions"><button class="button button-primary" type="submit" id="save-media-button">Save to collection</button><button class="button button-quiet" type="button" id="cancel-edit-button">Cancel</button></div>
+          <p class="form-footnote" id="form-footnote">Your games, shows, anime, animation, and music are saved to your account through the Mediafolder API.</p>
+        </form>
+      </section>
+
+      <footer class="app-footer"><span>mediafolder<span class="brand-dot">.</span></span><a href="/credits.html">Pósteres y créditos</a><span>Your media. Your little corner.</span></footer>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="nav-link is-active" type="button" data-view-link="home"><span class="nav-icon">⌂</span><small>Home</small></button>
+    <button class="nav-link" type="button" data-view-link="collection"><span class="nav-icon">▦</span><small>Collection</small></button>
+    <button class="nav-link" type="button" data-view-link="passport"><span class="nav-icon">◉</span><small>Passport</small></button>
+    <button class="nav-link" type="button" data-view-link="add"><span class="nav-icon">＋</span><small>Add</small></button>
+  </nav>
+
+  <dialog class="modal" id="auth-dialog" aria-labelledby="auth-heading">
+    <div class="modal-head"><div><div class="eyebrow">TU COLECCIÓN PERSONAL</div><h2 id="auth-heading">Entrar<span class="title-period">.</span></h2></div><button class="icon-button" type="button" data-close-dialog="auth-dialog" aria-label="Cerrar">×</button></div>
+    <form id="auth-form" class="modal-form" novalidate>
+      <label class="field" id="username-field" hidden><span>Username</span><input id="auth-username" type="text" minlength="3" maxlength="40" autocomplete="username"></label>
+      <label class="field"><span id="auth-identity-label">Usuario o correo</span><input id="auth-email" type="text" maxlength="254" autocomplete="username" placeholder="usuario o correo" required></label>
+      <label class="field"><span>Contraseña</span><input id="auth-password" type="password" maxlength="72" autocomplete="current-password" required></label>
+      <p class="form-message" id="auth-message" role="alert" hidden></p>
+      <button class="button button-primary button-full" id="auth-submit" type="submit">Entrar</button>
+    </form>
+    <p class="modal-switch"><span id="auth-switch-text">¿Primera vez?</span> <button class="text-link" type="button" id="auth-mode-button">Crear cuenta</button></p>
+    <p class="modal-footnote">Entra con tu usuario o correo. Las cuentas nuevas necesitan un correo y una contraseña más larga.</p>
+  </dialog>
+
+  <dialog class="modal detail-modal" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="modal-head"><div><div class="eyebrow" id="detail-eyebrow">COLLECTION ITEM</div><h2 id="detail-title">Item details<span class="title-period">.</span></h2></div><button class="icon-button" type="button" data-close-dialog="detail-dialog" aria-label="Close">×</button></div>
+    <div id="detail-content" class="detail-content"></div>
+  </dialog>
+
+  <dialog class="modal wheel-dialog" id="surprise-dialog" aria-labelledby="surprise-title">
+    <div class="modal-head"><h2 id="surprise-title">Pick for me</h2><button class="icon-button" type="button" data-close-dialog="surprise-dialog" aria-label="Close">×</button></div>
+    <label class="wheel-filter" for="wheel-category"><span>Category</span><select id="wheel-category"><option value="movie" selected>Movies</option><option value="tv">TV shows</option><option value="anime">Anime</option><option value="animated">Animation</option><option value="game">Games</option><option value="music">Music</option><option value="all">All titles</option></select></label>
+    <div class="wheel-layout">
+      <div class="wheel-stage"><span class="wheel-pointer" aria-hidden="true"></span><canvas id="spin-wheel" class="spin-wheel" width="640" height="640" role="img" aria-label="Random media selector">Your browser does not support the wheel drawing.</canvas></div>
+      <div class="wheel-side"><p class="wheel-prompt" id="wheel-prompt" aria-live="polite">Spin to pick.</p><div id="surprise-content" class="surprise-content"></div></div>
+    </div>
+    <button class="button button-primary button-full" id="surprise-again-button" type="button">Spin ↻</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
