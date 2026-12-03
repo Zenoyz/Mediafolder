@@ -7,7 +7,11 @@ function requireAuth(req, res, next) {
   if (!token) return next(new AppError(401, 'Bearer token required'));
 
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = jwt.verify(token, process.env.JWT_SECRET, {
+      algorithms: ['HS256'],
+      issuer: 'mediafolder',
+      audience: 'mediafolder-users'
+    });
     return next();
   } catch (error) {
     return next(new AppError(401, 'Invalid or expired token'));

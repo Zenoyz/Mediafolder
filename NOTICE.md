@@ -1,7 +1,7 @@
 # Aviso de recursos
 
-En Mediafolder aparecen portadas y nombres de películas, series, anime, videojuegos y álbumes. Los uso para que sea más fácil reconocer cada título. Ese material pertenece a sus estudios, artistas o dueños. No lo hice yo ni estoy diciendo que sea mío.
+En Mediafolder usé nombres y portadas para que sea más fácil reconocer películas, series, anime, videojuegos y álbumes. Esos personajes, títulos, marcas y portadas pertenecen a sus estudios, artistas o dueños. No son material creado por mí.
 
-Algunas imágenes están guardadas en `public/images` y otras se cargan desde enlaces externos. Dejé las referencias que pude reunir en `public/credits.html`.
+Algunas portadas están guardadas dentro de `public/images` y otras se cargan desde enlaces externos. En `public/credits.html` dejé las referencias que pude reunir para los títulos que aparecen en la aplicación.
 
-Este proyecto es para la clase. Si se va a compartir fuera del curso, hay que revisar los permisos y cambiar las imágenes que no se puedan usar por otras propias o con permiso.
+Este proyecto se hizo para una clase y no para vender contenido. Si se comparte fuera del curso, hay que revisar los permisos de cada imagen y reemplazar cualquier recurso que no se pueda utilizar.

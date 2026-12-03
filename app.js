@@ -54,16 +54,24 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  crossOriginResourcePolicy: { policy: 'same-origin' },
+  referrerPolicy: { policy: 'no-referrer' },
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-      // User-supplied cover art is limited to HTTP/HTTPS URLs in the API.
-      'img-src': ["'self'", 'data:', 'https:']
+      'img-src': ["'self'", 'data:', 'https:'],
+      'object-src': ["'none'"],
+      'base-uri': ["'self'"],
+      'form-action': ["'self'"],
+      'frame-ancestors': ["'none'"]
     }
   }
 }));
-app.use(express.json({ limit: '100kb' }));
+app.use('/api', (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
+  next();
+});
+app.use(express.json({ limit: '100kb', strict: true }));
 app.use((req, res, next) => {
   if (req.body === undefined) req.body = {};
   next();
@@ -74,6 +82,34 @@ app.use((req, res, next) => {
     if (req.headers['content-length'] && Number(req.headers['content-length']) > 0) return next(new AppError(400, 'Content-Type must be application/json'));
   }
   next();
+});
+
+// State-changing API requests must come from this site and include a custom header.
+// Browsers cannot add this header to a cross-origin request unless the server allows
+// a CORS preflight; this API does not enable cross-origin access.
+const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
+app.use('/api', (req, res, next) => {
+  if (safeMethods.has(req.method)) return next();
+
+  const fetchSite = req.get('sec-fetch-site');
+  if (fetchSite === 'cross-site') return next(new AppError(403, 'Cross-site request blocked'));
+
+  const origin = req.get('origin');
+  if (origin) {
+    try {
+      const expectedOrigin = `${req.protocol}://${req.get('host')}`;
+      if (new URL(origin).origin !== expectedOrigin) {
+        return next(new AppError(403, 'Request origin is not allowed'));
+      }
+    } catch {
+      return next(new AppError(403, 'Invalid request origin'));
+    }
+  }
+
+  if (req.get('x-mediafolder-request') !== '1') {
+    return next(new AppError(403, 'Required request header is missing'));
+  }
+  return next();
 });
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'Mediafolder API' }));

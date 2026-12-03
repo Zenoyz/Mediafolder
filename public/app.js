@@ -111,13 +111,15 @@ function setAccentHeading(selector, text) {
 
 async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
+  const method = (options.method || 'GET').toUpperCase();
   if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) headers.set('X-Mediafolder-Request', '1');
   if (state.token && options.auth !== false) headers.set('Authorization', `Bearer ${state.token}`);
 
   let response;
   try {
     response = await fetch(`${API_BASE}${path}`, {
-      method: options.method || 'GET',
+      method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body)
     });
@@ -562,7 +564,9 @@ function safeImageUrl(value) {
   if (typeof value !== 'string' || !value.trim()) return '';
   try {
     const url = new URL(value, window.location.origin);
-    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    const isSameOrigin = url.origin === window.location.origin;
+    if (url.protocol === 'https:' || (isSameOrigin && url.protocol === window.location.protocol)) return url.href;
+    return '';
   } catch {
     return '';
   }

@@ -67,6 +67,7 @@ async function main() {
       const headers = {};
       if (token) headers.Authorization = `Bearer ${token}`;
       if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) headers['X-Mediafolder-Request'] = '1';
       let response;
       let text = '';
       let data = null;
@@ -94,6 +95,29 @@ async function main() {
 
     const health = await request('GET', '/api/health', { expected: 200, label: 'health' });
     check(health.data?.status === 'ok', 'health response contains status=ok');
+
+    const missingRequestHeader = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'nobody@example.test', password: 'InvalidPass123!' })
+    });
+    check(missingRequestHeader.status === 403, 'state-changing API request without custom header is blocked');
+
+    const foreignOrigin = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Mediafolder-Request': '1',
+        Origin: 'https://example-attacker.invalid'
+      },
+      body: JSON.stringify({ email: 'nobody@example.test', password: 'InvalidPass123!' })
+    });
+    check(foreignOrigin.status === 403, 'state-changing API request from a different Origin is blocked');
+
+    const securityHeaders = await fetch(`${baseUrl}/api/health`);
+    check(securityHeaders.headers.get('x-content-type-options') === 'nosniff', 'Helmet adds nosniff header');
+    check((securityHeaders.headers.get('content-security-policy') || '').includes("object-src 'none'"), 'Content Security Policy blocks plugin objects');
+    check(securityHeaders.headers.get('referrer-policy') === 'no-referrer', 'referrer policy is restricted');
 
     const movies = await request('GET', '/api/movies?page=1&limit=2', { expected: 200, label: 'movie catalogue' });
     check(Array.isArray(movies.data?.data) && movies.data.data.length === 2, 'catalogue returns two movies with pagination');

@@ -1,36 +1,25 @@
-# Seguridad de Mediafolder
+# Checklist de seguridad - Mediafolder
 
-Aquí anoté los controles que tiene el proyecto y lo que falta revisar cuando la página esté publicada. No todos los puntos significan que ya se hizo una prueba en la URL pública.
+Esta lista es para la Parte 4. Anoté lo que está en el código y lo que todavía hay que comprobar en Render. No marqué como probado algo que no se haya revisado.
 
-## Controles en el código
+1. **HTTPS/TLS:** Render entrega la página con HTTPS. En producción, Express redirige las solicitudes HTTP a HTTPS. Hay que confirmar la URL y el certificado en el navegador después de cada cambio de publicación.
+2. **Contraseñas:** las contraseñas se guardan como hash con `bcryptjs`. Para cuentas nuevas se usa costo 12. No se guarda la contraseña original en la tabla.
+3. **Login y JWT:** al iniciar sesión, el servidor devuelve un JWT con vencimiento de dos horas. El middleware valida la firma, el algoritmo, el emisor y la audiencia.
+4. **Roles y datos de cada usuario:** las rutas privadas revisan el usuario del token. Las consultas de colecciones filtran por `user_id`, y las acciones administrativas revisan el rol.
+5. **Anti-inyección SQL:** las consultas de SQLite usan parámetros (`?` o valores nombrados). Los datos que escribe el usuario no se pegan directamente dentro de las consultas.
+6. **Validación:** el servidor revisa textos, IDs, calificaciones, años y URLs antes de guardar. El cuerpo JSON tiene un límite de 100 KB.
+7. **Anti-XSS:** en la interfaz se usa `textContent` para mostrar datos y no se usa `innerHTML` para pintar los títulos guardados. El servidor limpia algunos campos y Helmet añade una Content Security Policy. Las imágenes externas deben usar HTTPS.
+8. **Anti-XSRF/CSRF:** las solicitudes que cambian datos necesitan el encabezado `X-Mediafolder-Request: 1`. El servidor también comprueba el encabezado `Origin` y bloquea solicitudes marcadas como `cross-site`. La API no habilita CORS para dominios externos. Las pruebas incluyen solicitudes sin el encabezado y con un origen diferente.
+9. **Cookies:** no se usan cookies para iniciar sesión. El JWT se guarda en `sessionStorage` y se envía manualmente en el encabezado `Authorization: Bearer`. Por eso `Secure`, `HttpOnly` y `SameSite` no aplican a una cookie de sesión en esta versión.
+10. **Cabeceras HTTP:** Helmet configura CSP, `X-Content-Type-Options`, protección contra iframes, política de referrer y otras cabeceras. Las respuestas de la API usan `Cache-Control: no-store`.
+11. **Intentos de login:** `/api/auth` limita los intentos por dirección IP a 12 en 15 minutos y limpia los registros antiguos. Es un límite en memoria del proceso, no un servicio externo.
+12. **Secretos:** `JWT_SECRET` y la contraseña inicial del administrador se configuran en las variables de entorno de Render. `.env` está excluido por `.gitignore`; en GitHub solo debe estar `.env.example`.
 
-1. **Contraseñas:** uso `bcryptjs` para guardar un hash. La contraseña original no se guarda en la tabla de usuarios.
-2. **JWT:** al iniciar sesión, el servidor crea un token que vence después de dos horas. Las rutas privadas revisan ese token.
-3. **Permisos:** las colecciones se buscan usando el `user_id` de la cuenta que inició sesión. Las rutas de administrador también revisan el rol.
-4. **Inyección SQL:** las consultas de SQLite usan parámetros (`?` o valores nombrados) para separar los datos de la consulta.
-5. **Validación:** el servidor revisa los campos, los largos y algunos rangos antes de guardar. Las portadas externas deben usar HTTPS.
-6. **XSS:** en la página uso `textContent` para mostrar texto. El servidor también limpia algunos campos y Helmet configura una política CSP.
-7. **Intentos de login:** `/api/auth` permite hasta 12 solicitudes por IP durante 15 minutos. El contador está en memoria y se limpia periódicamente.
-8. **Tamaño de solicitudes:** Express limita los datos JSON a 100 KB.
-9. **Errores:** al usuario se le devuelve un mensaje general y los detalles del error se quedan en el servidor.
-10. **Secretos:** el servidor lee `JWT_SECRET` desde las variables de entorno. `.env` está excluido por `.gitignore`; en GitHub solo se deja `.env.example`.
-11. **HTTPS/TLS:** cuando `NODE_ENV=production`, Express redirige las solicitudes HTTP a HTTPS. Render proporciona HTTPS para la dirección pública, pero hay que probarlo después del despliegue.
+## Pruebas que faltan en la publicación
 
-## Cookies y XSRF
+- Volver a abrir la URL pública y comprobar el candado HTTPS.
+- Probar registro, inicio de sesión, agregar, editar y borrar un elemento.
+- Revisar en Render que las variables privadas estén configuradas sin compartir capturas donde se vean sus valores.
+- Guardar capturas de las pruebas de API y de la configuración de Render.
 
-No uso cookies para iniciar sesión. El token se guarda en `sessionStorage` y se envía en el encabezado `Authorization`. Por eso no hay cookies de sesión a las que aplicar `Secure`, `HttpOnly` y `SameSite`.
-
-Tampoco añadí un token XSRF separado. Enviar el JWT en `Authorization` evita que el navegador lo mande automáticamente como pasa con una cookie, pero esto no reemplaza una revisión completa contra XSRF y otros ataques.
-
-## Pruebas y evidencia
-
-El proyecto incluye pruebas de API en `scripts/test-api.js`. Se ejecutan con `npm test`. Para la entrega se deben guardar capturas del resultado de esas pruebas, de la configuración de las variables de entorno en Render (sin enseñar sus valores) y de la página abierta con HTTPS.
-
-## Lo que falta revisar al publicar
-
-- Abrir la URL de Render y confirmar que carga la página.
-- Probar registro, login y las rutas principales.
-- Confirmar que la dirección use HTTPS.
-- Revisar que los secretos estén en las variables privadas de Render y no en GitHub.
-
-La base de datos está en SQLite. En el plan gratis de Render, el archivo local puede perderse cuando el servicio se reinicia. Para conservar cuentas y colecciones hace falta almacenamiento persistente.
+La aplicación usa SQLite. El almacenamiento local del plan gratis de Render puede ser temporal, así que los cambios guardados pueden desaparecer al reiniciar el servicio. Para un uso real con varias cuentas hace falta configurar almacenamiento persistente.
